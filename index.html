@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>羽球排點系統</title>
+    <style>
+        /* ===== CSS Variables ===== */
+        :root {
+            --bg: #f0f4f8;
+            --surface: #ffffff;
+            --surface2: #e8edf2;
+            --border: #d0d7de;
+            --text: #1a1a2e;
+            --text-sub: #5a6a7a;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #dbeafe;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --danger-light: #fee2e2;
+            --success: #16a34a;
+            --success-light: #dcfce7;
+            --warning: #d97706;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.2s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface2: #334155;
+            --border: #475569;
+            --text: #f1f5f9;
+            --text-sub: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --primary-light: #1e3a5f;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --danger-light: #450a0a;
+            --success: #22c55e;
+            --success-light: #052e16;
+            --warning: #f59e0b;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ===== Reset & Base ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        /* ===== Layout ===== */
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .header-back {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--primary);
+            font-size: 20px;
+            padding: 4px;
+            border-radius: 6px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+        }
+
+        .header-back:hover {
+            background: var(--primary-light);
+        }
+
+        .header-back.visible {
+            display: flex;
+        }
+
+        .header-title {
+            flex: 1;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .theme-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text);
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .theme-btn:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        /* ===== Pages ===== */
+        .page {
+            display: none;
+            flex: 1;
+            padding: 20px 16px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== Cards ===== */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+        }
+
+        /* ===== Buttons ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all var(--transition);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-hover);
+        }
+
+        .btn-ghost {
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .btn-plus {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-plus:hover {
+            background: #15803d;
+        }
+
+        .btn-minus {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-minus:hover {
+            background: var(--danger-hover);
+        }
+
+        /* ===== Home Page ===== */
+        .home-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .action-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 16px;
+            cursor: pointer;
+            text-align: center;
+            transition: all var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .action-card .icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .action-card .label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .action-card .sub {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+
+        /* ===== Session List ===== */
+        .session-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .session-item:hover {
+            border-color: var(--primary);
+            transform: translateX(2px);
+        }
+
+        .session-item .session-date {
+            font-size: 15px;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .session-item .session-meta {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .session-item .session-arrow {
+            color: var(--text-sub);
+            font-size: 16px;
+        }
+
+        .session-item .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--danger);
+            font-size: 16px;
+            padding: 6px;
+            border-radius: 6px;
+            transition: background var(--transition);
+        }
+
+        .session-item .delete-btn:hover {
+            background: var(--danger-light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-sub);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* ===== Members Page ===== */
+        .member-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+        }
+
+        .member-item .member-name {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .member-item .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--danger);
+            font-size: 18px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: background var(--transition);
+        }
+
+        .member-item .delete-btn:hover {
+            background: var(--danger-light);
+        }
+
+        .add-member-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .input {
+            flex: 1;
+            padding: 11px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 15px;
+            transition: border-color var(--transition);
+            outline: none;
+        }
+
+        .input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        /* ===== New Session Page ===== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            background: var(--surface);
+            transition: all var(--transition);
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .checkbox-item.checked {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            accent-color: var(--primary);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .temp-members {
+            margin-top: 8px;
+        }
+
+        .temp-member-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary-light);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 13px;
+            margin: 4px 4px 4px 0;
+        }
+
+        .temp-member-tag .remove-tag {
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            color: var(--primary);
+        }
+
+        .temp-member-tag .remove-tag:hover {
+            color: var(--danger);
+        }
+
+        /* ===== Session Detail Page ===== */
+        .player-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .player-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            transition: all var(--transition);
+        }
+
+        .player-rank {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-sub);
+            flex-shrink: 0;
+        }
+
+        .player-rank.rank-1 {
+            background: #fbbf24;
+            color: #1a1a2e;
+        }
+
+        .player-rank.rank-2 {
+            background: #9ca3af;
+            color: #1a1a2e;
+        }
+
+        .player-rank.rank-3 {
+            background: #cd7c2f;
+            color: #fff;
+        }
+
+        .player-name {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .player-count {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .player-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .session-info-bar {
+            background: var(--primary);
+            color: #fff;
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.15s ease;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .modal-body {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* ===== Section Title ===== */
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 20px 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ===== Badge ===== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* ===== Divider ===== */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 16px 0;
+        }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 360px) {
+            .home-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .checkbox-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <button class="header-back" id="backBtn" aria-label="返回">&#8592;</button>
+            <h1 class="header-title" id="headerTitle">🏸 羽球排點</h1>
+            <button class="theme-btn" id="themeBtn">🌙 深色</button>
+        </header>
+
+        <!-- Page 1: Home -->
+        <main class="page active" id="page-home">
+            <div class="home-actions">
+                <div class="action-card" id="goMembersBtn">
+                    <div class="icon">👥</div>
+                    <div class="label">固定人員</div>
+                    <div class="sub">管理人員庫</div>
+                </div>
+                <div class="action-card" id="goNewSessionBtn">
+                    <div class="icon">➕</div>
+                    <div class="label">新增場次</div>
+                    <div class="sub">建立新的活動</div>
+                </div>
+            </div>
+
+            <div class="section-title">歷史場次紀錄</div>
+            <div id="sessionList">
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <p>尚無場次紀錄<br>點擊「新增場次」開始吧！</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Page 2: Members -->
+        <main class="page" id="page-members">
+            <div class="card">
+                <div class="card-title">固定人員庫</div>
+                <div class="member-list" id="memberList">
+                </div>
+                <div class="divider"></div>
+                <div class="add-member-form">
+                    <input class="input" type="text" id="newMemberInput" placeholder="輸入人員姓名" maxlength="20" />
+                    <button class="btn btn-primary" id="addMemberBtn">新增</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Page 3: New Session -->
+        <main class="page" id="page-new-session">
+            <div class="card">
+                <div class="form-group">
+                    <label class="form-label" for="sessionDate">📅 活動日期</label>
+                    <input class="input" type="date" id="sessionDate" style="width:100%" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">👥 出席人員（固定人員）</label>
+                    <div class="checkbox-grid" id="memberCheckboxes">
+                    </div>
+                    <div id="noMembersHint" style="font-size:13px;color:var(--text-sub);margin-top:8px;display:none">
+                        尚無固定人員，請先至「固定人員」頁面新增
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🌟 臨時人員</label>
+                    <div class="add-member-form">
+                        <input class="input" type="text" id="tempMemberInput" placeholder="輸入臨時人員姓名" maxlength="20" />
+                        <button class="btn btn-ghost" id="addTempMemberBtn">新增</button>
+                    </div>
+                    <div class="temp-members" id="tempMemberTags"></div>
+                </div>
+
+                <button class="btn btn-primary btn-full" id="createSessionBtn" style="margin-top:8px">
+                    ✅ 建立場次
+                </button>
+            </div>
+        </main>
+
+        <!-- Page 4: Session Detail -->
+        <main class="page" id="page-session">
+            <div class="session-info-bar" id="sessionInfoBar">
+                📅 <span id="sessionDetailDate"></span>
+            </div>
+            <div class="player-list" id="playerList"></div>
+        </main>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="modal-overlay" id="confirmModal" style="display:none">
+        <div class="modal">
+            <div class="modal-title" id="confirmTitle">確認刪除</div>
+            <div class="modal-body" id="confirmBody"></div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost btn-sm" id="confirmCancelBtn">取消</button>
+                <button class="btn btn-danger btn-sm" id="confirmOkBtn">確認刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== State =====
+        let currentPage = 'home';
+        let currentSessionId = null;
+        let tempMembers = [];
+        let confirmCallback = null;
+
+        // ===== Storage Helpers =====
+        function getMembers() {
+            return JSON.parse(localStorage.getItem('bm_members') || '[]');
+        }
+        function saveMembers(members) {
+            localStorage.setItem('bm_members', JSON.stringify(members));
+        }
+        function getSessions() {
+            return JSON.parse(localStorage.getItem('bm_sessions') || '[]');
+        }
+        function saveSessions(sessions) {
+            localStorage.setItem('bm_sessions', JSON.stringify(sessions));
+        }
+
+        // ===== Theme =====
+        const themeBtn = document.getElementById('themeBtn');
+        let isDark = localStorage.getItem('bm_theme') === 'dark';
+        function applyTheme() {
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            themeBtn.textContent = isDark ? '☀️ 淺色' : '🌙 深色';
+        }
+        applyTheme();
+        themeBtn.addEventListener('click', () => {
+            isDark = !isDark;
+            localStorage.setItem('bm_theme', isDark ? 'dark' : 'light');
+            applyTheme();
+        });
+
+        // ===== Navigation =====
+        const pages = {
+            home: { el: document.getElementById('page-home'), title: '🏸 羽球排點', back: null },
+            members: { el: document.getElementById('page-members'), title: '👥 固定人員', back: 'home' },
+            'new-session': { el: document.getElementById('page-new-session'), title: '➕ 新增場次', back: 'home' },
+            session: { el: document.getElementById('page-session'), title: '📊 場次紀錄', back: 'home' },
+        };
+
+        function navigate(pageName) {
+            // Hide all pages
+            Object.values(pages).forEach(p => p.el.classList.remove('active'));
+            // Show target
+            pages[pageName].el.classList.add('active');
+            currentPage = pageName;
+            // Update header
+            document.getElementById('headerTitle').textContent = pages[pageName].title;
+            const backBtn = document.getElementById('backBtn');
+            if (pages[pageName].back) {
+                backBtn.classList.add('visible');
+            } else {
+                backBtn.classList.remove('visible');
+            }
+            // Render content
+            if (pageName === 'home') renderHome();
+            if (pageName === 'members') renderMembers();
+            if (pageName === 'new-session') renderNewSession();
+            if (pageName === 'session') renderSession();
+        }
+
+        document.getElementById('backBtn').addEventListener('click', () => {
+            const back = pages[currentPage].back;
+            if (back) navigate(back);
+        });
+
+        document.getElementById('goMembersBtn').addEventListener('click', () => navigate('members'));
+        document.getElementById('goNewSessionBtn').addEventListener('click', () => navigate('new-session'));
+
+        // ===== Confirm Modal =====
+        function showConfirm(title, body, onOk) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmBody').textContent = body;
+            document.getElementById('confirmModal').style.display = 'flex';
+            confirmCallback = onOk;
+        }
+        document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+            document.getElementById('confirmModal').style.display = 'none';
+            confirmCallback = null;
+        });
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+            document.getElementById('confirmModal').style.display = 'none';
+            if (confirmCallback) confirmCallback();
+            confirmCallback = null;
+        });
+        document.getElementById('confirmModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) {
+                e.currentTarget.style.display = 'none';
+                confirmCallback = null;
+            }
+        });
+
+        // ===== Page 1: Home =====
+        function renderHome() {
+            const sessions = getSessions();
+            const list = document.getElementById('sessionList');
+            if (sessions.length === 0) {
+                list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>尚無場次紀錄<br>點擊「新增場次」開始吧！</p></div>`;
+                return;
+            }
+            // Sort: newest first
+            const sorted = [...sessions].sort((a, b) => b.date.localeCompare(a.date));
+            list.innerHTML = sorted.map(s => {
+                const totalGames = s.players.reduce((sum, p) => sum + p.count, 0);
+                return `
+          <div class="session-item" data-id="${s.id}">
+            <div style="flex:1" class="session-click">
+              <div class="session-date">📅 ${formatDate(s.date)}</div>
+              <div class="session-meta">${s.players.length} 位人員</div>
+            </div>
+            <button class="delete-btn" data-delete="${s.id}" title="刪除此場次">🗑️</button>
+            <span class="session-arrow">›</span>
+          </div>`;
+            }).join('');
+
+            list.querySelectorAll('.session-click').forEach(el => {
+                el.addEventListener('click', () => {
+                    const id = el.closest('.session-item').dataset.id;
+                    currentSessionId = id;
+                    navigate('session');
+                });
+            });
+            list.querySelectorAll('[data-delete]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = btn.dataset.delete;
+                    const s = getSessions().find(x => x.id === id);
+                    showConfirm('刪除場次', `確定要刪除「${formatDate(s.date)}」的場次紀錄嗎？此操作無法復原。`, () => {
+                        const sessions = getSessions().filter(x => x.id !== id);
+                        saveSessions(sessions);
+                        renderHome();
+                    });
+                });
+            });
+        }
+
+        function formatDate(dateStr) {
+            const [y, m, d] = dateStr.split('-');
+            return `${y} 年 ${m} 月 ${d} 日`;
+        }
+
+        // ===== Page 2: Members =====
+        function renderMembers() {
+            const members = getMembers();
+            const list = document.getElementById('memberList');
+            if (members.length === 0) {
+                list.innerHTML = `<div style="font-size:14px;color:var(--text-sub);text-align:center;padding:12px">尚無固定人員</div>`;
+                return;
+            }
+            list.innerHTML = members.map(m => `
+        <div class="member-item">
+          <span class="member-name">👤 ${escHtml(m.name)}</span>
+          <button class="delete-btn" data-id="${m.id}" title="刪除人員">✕</button>
+        </div>`).join('');
+
+            list.querySelectorAll('[data-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.id;
+                    const m = getMembers().find(x => x.id === id);
+                    showConfirm('刪除人員', `確定要從人員庫刪除「${m.name}」嗎？過去場次紀錄不受影響。`, () => {
+                        const members = getMembers().filter(x => x.id !== id);
+                        saveMembers(members);
+                        renderMembers();
+                    });
+                });
+            });
+        }
+
+        document.getElementById('addMemberBtn').addEventListener('click', addMember);
+        document.getElementById('newMemberInput').addEventListener('keydown', e => { if (e.key === 'Enter') addMember(); });
+        function addMember() {
+            const input = document.getElementById('newMemberInput');
+            const name = input.value.trim();
+            if (!name) return;
+            const members = getMembers();
+            if (members.some(m => m.name === name)) {
+                alert('此人員已存在！');
+                return;
+            }
+            members.push({ id: uid(), name });
+            saveMembers(members);
+            input.value = '';
+            renderMembers();
+        }
+
+        // ===== Page 3: New Session =====
+        function renderNewSession() {
+            tempMembers = [];
+            renderTempTags();
+            // Set today as default date
+            const dateInput = document.getElementById('sessionDate');
+            if (!dateInput.value) {
+                dateInput.value = new Date().toISOString().slice(0, 10);
+            }
+            // Render member checkboxes
+            const members = getMembers();
+            const grid = document.getElementById('memberCheckboxes');
+            const hint = document.getElementById('noMembersHint');
+            if (members.length === 0) {
+                grid.innerHTML = '';
+                hint.style.display = 'block';
+            } else {
+                hint.style.display = 'none';
+                grid.innerHTML = members.map(m => `
+          <label class="checkbox-item" id="chk-label-${m.id}">
+            <input type="checkbox" id="chk-${m.id}" value="${m.id}" />
+            <span>${escHtml(m.name)}</span>
+          </label>`).join('');
+                grid.querySelectorAll('.checkbox-item').forEach(label => {
+                    const chk = label.querySelector('input');
+                    chk.addEventListener('change', () => {
+                        label.classList.toggle('checked', chk.checked);
+                    });
+                });
+            }
+        }
+
+        document.getElementById('addTempMemberBtn').addEventListener('click', addTempMember);
+        document.getElementById('tempMemberInput').addEventListener('keydown', e => { if (e.key === 'Enter') addTempMember(); });
+        function addTempMember() {
+            const input = document.getElementById('tempMemberInput');
+            const name = input.value.trim();
+            if (!name) return;
+            const members = getMembers();
+            if (members.some(m => m.name === name) || tempMembers.some(m => m.name === name)) {
+                alert('此人員已存在！');
+                return;
+            }
+            tempMembers.push({ id: 'tmp-' + uid(), name });
+            input.value = '';
+            renderTempTags();
+        }
+        function renderTempTags() {
+            const container = document.getElementById('tempMemberTags');
+            container.innerHTML = tempMembers.map(m => `
+        <span class="temp-member-tag">
+          ${escHtml(m.name)}
+          <span class="remove-tag" data-id="${m.id}">×</span>
+        </span>`).join('');
+            container.querySelectorAll('.remove-tag').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tempMembers = tempMembers.filter(m => m.id !== btn.dataset.id);
+                    renderTempTags();
+                });
+            });
+        }
+
+        document.getElementById('createSessionBtn').addEventListener('click', () => {
+            const date = document.getElementById('sessionDate').value;
+            if (!date) { alert('請選擇活動日期！'); return; }
+
+            // Collect checked regular members
+            const members = getMembers();
+            const checkedIds = [...document.querySelectorAll('#memberCheckboxes input:checked')].map(c => c.value);
+            const checkedMembers = members.filter(m => checkedIds.includes(m.id));
+
+            const allPlayers = [
+                ...checkedMembers.map(m => ({ id: m.id, name: m.name, count: 0 })),
+                ...tempMembers.map(m => ({ id: m.id, name: m.name, count: 0 })),
+            ];
+
+            if (allPlayers.length === 0) { alert('請至少選擇一位出席人員！'); return; }
+
+            const sessions = getSessions();
+            const newSession = { id: uid(), date, players: allPlayers };
+            sessions.push(newSession);
+            saveSessions(sessions);
+            currentSessionId = newSession.id;
+            navigate('session');
+        });
+
+        // ===== Page 4: Session Detail =====
+        function renderSession() {
+            const sessions = getSessions();
+            const session = sessions.find(s => s.id === currentSessionId);
+            if (!session) { navigate('home'); return; }
+
+            document.getElementById('sessionDetailDate').textContent = formatDate(session.date);
+
+            // Sort: count asc, then name asc
+            const sorted = [...session.players].sort((a, b) => {
+                if (a.count !== b.count) return a.count - b.count;
+                return a.name.localeCompare(b.name, 'zh-TW');
+            });
+
+            const list = document.getElementById('playerList');
+            list.innerHTML = sorted.map((p, idx) => {
+                const rankClass = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : '';
+                return `
+          <div class="player-item">
+            <div class="player-rank ${rankClass}">${idx + 1}</div>
+            <div class="player-name">${escHtml(p.name)}</div>
+            <div class="player-count">${p.count}</div>
+            <div class="player-controls">
+              <button class="btn btn-icon btn-minus" data-id="${p.id}" data-action="minus">−</button>
+              <button class="btn btn-icon btn-plus" data-id="${p.id}" data-action="plus">＋</button>
+            </div>
+          </div>`;
+            }).join('');
+
+            list.querySelectorAll('[data-action]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.id;
+                    const action = btn.dataset.action;
+                    const sessions = getSessions();
+                    const session = sessions.find(s => s.id === currentSessionId);
+                    const player = session.players.find(p => p.id === id);
+                    if (action === 'plus') {
+                        player.count++;
+                    } else {
+                        if (player.count > 0) player.count--;
+                    }
+                    saveSessions(sessions);
+                    renderSession();
+                });
+            });
+        }
+
+        // ===== Utils =====
+        function uid() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2);
+        }
+        function escHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // ===== Init =====
+        navigate('home');
+    </script>
+</body>
+
+</html>
